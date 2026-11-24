@@ -47,25 +47,23 @@ public class ChaosController {
   public void on() {
     CHAOS_ENABLED = true;
     chaosCounter = new AtomicLong();
-    EXECUTOR.execute(
-        () -> {
-          if (!players.isEmpty()) {
-            datastar.patchElements(players).template("chaos/SoundBoard").emit();
-          }
-        });
+    EXECUTOR.execute(() -> {
+      if (!players.isEmpty()) {
+        datastar.patchElements(players).template("chaos/SoundBoard").emit();
+      }
+    });
   }
 
   @GetMapping("off")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void off() {
     CHAOS_ENABLED = false;
-    EXECUTOR.execute(
-        () -> {
-          if (!players.isEmpty()) {
-            datastar.patchElements(players).template("chaos/SoundBoard").emit();
-            datastar.executeScript(players).autoRemove(true).script("sound.stop()").emit();
-          }
-        });
+    EXECUTOR.execute(() -> {
+      if (!players.isEmpty()) {
+        datastar.patchElements(players).template("chaos/SoundBoard").emit();
+        datastar.executeScript(players).autoRemove(true).script("sound.stop()").emit();
+      }
+    });
   }
 
   @GetMapping("connect")
@@ -74,26 +72,22 @@ public class ChaosController {
       return null;
     }
     SseEmitter sseEmitter = new SseEmitter(-1L);
-    EXECUTOR.execute(
-        () -> {
-          players.add(sseEmitter);
-          sseEmitter.onCompletion(
-              () -> {
-                players.remove(sseEmitter);
-                updateChaosMeter();
-              });
-          sseEmitter.onError(
-              (error) -> {
-                players.remove(sseEmitter);
-                updateChaosMeter();
-              });
-          sseEmitter.onTimeout(
-              () -> {
-                players.remove(sseEmitter);
-                updateChaosMeter();
-              });
-          updateChaosMeter();
-        });
+    EXECUTOR.execute(() -> {
+      players.add(sseEmitter);
+      sseEmitter.onCompletion(() -> {
+        players.remove(sseEmitter);
+        updateChaosMeter();
+      });
+      sseEmitter.onError(error -> {
+        players.remove(sseEmitter);
+        updateChaosMeter();
+      });
+      sseEmitter.onTimeout(() -> {
+        players.remove(sseEmitter);
+        updateChaosMeter();
+      });
+      updateChaosMeter();
+    });
 
     return sseEmitter;
   }
@@ -104,18 +98,17 @@ public class ChaosController {
     if (!CHAOS_ENABLED) {
       return;
     }
-    EXECUTOR.execute(
-        () -> {
-          chaosCounter.incrementAndGet();
-          if (!players.isEmpty()) {
-            datastar
-                .executeScript(players)
-                .autoRemove(true)
-                .script("sound.play('" + sprite + "')")
-                .emit();
-            updateChaosMeter();
-          }
-        });
+    EXECUTOR.execute(() -> {
+      chaosCounter.incrementAndGet();
+      if (!players.isEmpty()) {
+        datastar
+            .executeScript(players)
+            .autoRemove(true)
+            .script("sound.play('" + sprite + "')")
+            .emit();
+        updateChaosMeter();
+      }
+    });
   }
 
   private void updateChaosMeter() {

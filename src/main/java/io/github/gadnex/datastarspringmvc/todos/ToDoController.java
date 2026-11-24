@@ -42,18 +42,15 @@ public class ToDoController {
   @GetMapping(value = "connect", headers = Datastar.REQUEST_HEADER)
   public SseEmitter connect() {
     SseEmitter sseEmitter = new SseEmitter(-1L);
-    sseEmitter.onError(
-        (error) -> {
-          connections.remove(sseEmitter);
-        });
-    sseEmitter.onCompletion(
-        () -> {
-          connections.remove(sseEmitter);
-        });
-    sseEmitter.onTimeout(
-        () -> {
-          connections.remove(sseEmitter);
-        });
+    sseEmitter.onError(error -> {
+      connections.remove(sseEmitter);
+    });
+    sseEmitter.onCompletion(() -> {
+      connections.remove(sseEmitter);
+    });
+    sseEmitter.onTimeout(() -> {
+      connections.remove(sseEmitter);
+    });
     connections.add(sseEmitter);
     return sseEmitter;
   }
@@ -75,14 +72,13 @@ public class ToDoController {
   public SseEmitter addTodoDatastar(
       @ModelAttribute @Valid ToDo todo, BindingResult bindingResult, Model model) {
     SseEmitter sseEmitter = new SseEmitter();
-    EXECUTOR.execute(
-        () -> {
-          reloadAddToDoForm(bindingResult, sseEmitter);
-          if (!bindingResult.hasErrors()) {
-            TODOS.put(todo.id(), todo);
-            addToDoItemToAllClients(todo);
-          }
-        });
+    EXECUTOR.execute(() -> {
+      reloadAddToDoForm(bindingResult, sseEmitter);
+      if (!bindingResult.hasErrors()) {
+        TODOS.put(todo.id(), todo);
+        addToDoItemToAllClients(todo);
+      }
+    });
     return sseEmitter;
   }
 
@@ -108,39 +104,37 @@ public class ToDoController {
   @PutMapping(value = "/{id}/", headers = Datastar.REQUEST_HEADER)
   @ResponseStatus(HttpStatus.OK)
   public void toggleDone(@PathVariable(name = "id") UUID id) {
-    EXECUTOR.execute(
-        () -> {
-          ToDo todo = TODOS.get(id);
-          if (todo == null) {
-            log.atError().addKeyValue("id", id).log("ToDo with id not found");
-          } else {
-            ToDo updatedTodo = new ToDo(todo.id(), todo.text(), !todo.done());
-            TODOS.put(id, updatedTodo);
-            datastar
-                .patchElements(connections)
-                .template("todos/ToDoListItem")
-                .attribute("todo", updatedTodo)
-                .emit();
-          }
-        });
+    EXECUTOR.execute(() -> {
+      ToDo todo = TODOS.get(id);
+      if (todo == null) {
+        log.atError().addKeyValue("id", id).log("ToDo with id not found");
+      } else {
+        ToDo updatedTodo = new ToDo(todo.id(), todo.text(), !todo.done());
+        TODOS.put(id, updatedTodo);
+        datastar
+            .patchElements(connections)
+            .template("todos/ToDoListItem")
+            .attribute("todo", updatedTodo)
+            .emit();
+      }
+    });
   }
 
   @DeleteMapping(value = "/{id}/", headers = Datastar.REQUEST_HEADER)
   @ResponseStatus(HttpStatus.OK)
   public void deleteTodo(@PathVariable(name = "id") UUID id) {
-    EXECUTOR.execute(
-        () -> {
-          ToDo todo = TODOS.get(id);
-          if (todo == null) {
-            log.atError().addKeyValue("id", id).log("ToDo with id not found");
-          } else {
-            TODOS.remove(id, todo);
-            datastar
-                .patchElements(connections)
-                .patchMode(PatchMode.REMOVE)
-                .selector("#todo-" + id.toString())
-                .emit();
-          }
-        });
+    EXECUTOR.execute(() -> {
+      ToDo todo = TODOS.get(id);
+      if (todo == null) {
+        log.atError().addKeyValue("id", id).log("ToDo with id not found");
+      } else {
+        TODOS.remove(id, todo);
+        datastar
+            .patchElements(connections)
+            .patchMode(PatchMode.REMOVE)
+            .selector("#todo-" + id.toString())
+            .emit();
+      }
+    });
   }
 }

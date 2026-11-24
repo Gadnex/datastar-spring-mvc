@@ -178,21 +178,18 @@ public class CounterWorker {
 
   private void addConnection(SseEmitter sseEmitter, Locale locale) {
     connections.put(sseEmitter, locale);
-    sseEmitter.onCompletion(
-        () -> {
-          connections.remove(sseEmitter);
-          emitConnectionCount();
-        });
-    sseEmitter.onError(
-        (error) -> {
-          connections.remove(sseEmitter);
-          emitConnectionCount();
-        });
-    sseEmitter.onTimeout(
-        () -> {
-          connections.remove(sseEmitter);
-          emitConnectionCount();
-        });
+    sseEmitter.onCompletion(() -> {
+      connections.remove(sseEmitter);
+      emitConnectionCount();
+    });
+    sseEmitter.onError(error -> {
+      connections.remove(sseEmitter);
+      emitConnectionCount();
+    });
+    sseEmitter.onTimeout(() -> {
+      connections.remove(sseEmitter);
+      emitConnectionCount();
+    });
     emitConnectionCount();
   }
 

@@ -2,13 +2,13 @@ import net.ltgt.gradle.errorprone.errorprone
 
 plugins {
     java
-    id("org.springframework.boot") version "4.1.2"
+    id("org.springframework.boot") version "4.2.0"
     id("io.spring.dependency-management") version "1.1.7"
-    id("org.graalvm.buildtools.native") version "1.1.14"
+    id("org.graalvm.buildtools.native") version "1.1.18"
     id("io.spring.nullability") version "0.0.18"
     id("gg.jte.gradle") version "3.2.5"
-    id("com.diffplug.spotless") version "8.10.4"
-    id("pl.allegro.tech.build.axion-release") version "1.21.4"
+    id("com.diffplug.spotless") version "8.12.0"
+    id("pl.allegro.tech.build.axion-release") version "1.21.5"
 }
 
 scmVersion {
@@ -28,13 +28,13 @@ java {
 }
 
 repositories {
-    // mavenLocal()
+//    mavenLocal()
     mavenCentral()
 }
 
 val jteVersion = "3.2.5"
 val jteLocalizerVersion = "1.0.3"
-val jteDatastarVersion = "0.3.5"
+val jteDatastarVersion = "0.4.0"
 val webjarsLocatorLiteVersion = "1.1.5"
 val howlerVersion = "2.2.4"
 
