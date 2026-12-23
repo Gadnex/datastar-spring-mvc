@@ -1,8 +1,8 @@
 package io.github.gadnex.datastarspringmvc.chaos;
 
 import io.github.gadnex.jtedatastar.sse.Datastar;
-import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
@@ -25,7 +25,7 @@ public class ChaosController {
   private final Datastar datastar;
 
   public static boolean CHAOS_ENABLED = true;
-  private final Set<SseEmitter> players = new HashSet<>();
+  private final Set<SseEmitter> players = ConcurrentHashMap.newKeySet();
   private AtomicLong chaosCounter = new AtomicLong();
 
   public ChaosController(Datastar datastar) {
