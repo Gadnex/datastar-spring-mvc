@@ -9,13 +9,15 @@
 <section id="add-todo-form">
     <form action="/todos"
           method="post"
-          data-on:submit="@post('/todos', {contentType: 'form'})"
+          data-on:submit="@post('/todos', {contentType: 'form'}); $_todoText = '';"
           data-signals:_todo-text="''"
           class="box stack">
         <input type="hidden" name="id" value="${UUID.randomUUID().toString()}">
         <input type="hidden" name="done" value="false">
         <div>
-            <label for="new-todo">${localizer.localize("Todos.text")}</label>
+            <div>
+                <label for="new-todo">${localizer.localize("Todos.text")}</label>
+            </div>
             @if(result == null)
                 <div>
                     <input name="text" id="new-todo" class="w-full" data-bind:_todo-text autofocus>
@@ -23,7 +25,7 @@
             @else
                 @if(result.getFieldError("text") == null)
                     <div>
-                        <input id="new-todo" name="text" data-bind:_todo-text class="w-full">
+                        <input name="text" id="new-todo" class="w-full" data-bind:_todo-text autofocus>
                     </div>
                 @else
                     <div>

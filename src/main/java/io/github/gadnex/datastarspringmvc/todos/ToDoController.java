@@ -11,7 +11,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -72,26 +71,16 @@ public class ToDoController {
   }
 
   @PostMapping(headers = Datastar.REQUEST_HEADER)
-  public SseEmitter addTodoDatastar(
+  public String addTodoDatastar(
       @ModelAttribute @Valid ToDo todo, BindingResult bindingResult, Model model) {
-    SseEmitter sseEmitter = new SseEmitter();
-    EXECUTOR.execute(() -> {
-      reloadAddToDoForm(bindingResult, sseEmitter);
-      if (!bindingResult.hasErrors()) {
-        TODOS.put(todo.id(), todo);
+    if (!bindingResult.hasErrors()) {
+      TODOS.put(todo.id(), todo);
+      EXECUTOR.execute(() -> {
         addToDoItemToAllClients(todo);
-      }
-    });
-    return sseEmitter;
-  }
-
-  private void reloadAddToDoForm(BindingResult bindingResult, SseEmitter sseEmitter) {
-    datastar
-        .patchElements(sseEmitter)
-        .template("todos/AddToDoForm", LocaleContextHolder.getLocale())
-        .attribute("result", bindingResult)
-        .emit();
-    sseEmitter.complete();
+      });
+    }
+    model.addAttribute("result", bindingResult);
+    return "todos/AddToDoForm";
   }
 
   private void addToDoItemToAllClients(ToDo todo) {
